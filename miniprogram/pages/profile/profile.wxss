@@ -1,0 +1,164 @@
+/* pages/profile/profile.wxss */
+page {
+  background-color: #fafafe;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.page-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.custom-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 88rpx;
+  padding-top: 80rpx;
+  background: #fafafe;
+}
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #6c63ff;
+  letter-spacing: 2rpx;
+}
+
+.content {
+  padding: 40rpx 40rpx;
+}
+
+/* User Header */
+.user-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+  margin-top: 20rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  padding: 36rpx;
+  box-shadow: 0 4rpx 24rpx rgba(108,99,255,0.06);
+}
+
+.avatar-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6c63ff, #a78bfa);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 28rpx;
+  overflow: hidden;
+  box-shadow: 0 6rpx 20rpx rgba(108,99,255,0.2);
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+}
+
+.avatar-placeholder {
+  font-size: 56rpx;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.nickname {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin-bottom: 8rpx;
+}
+
+.record-stat {
+  font-size: 24rpx;
+  color: #888;
+}
+
+/* Stats Strip */
+.stats-strip {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 28rpx 0;
+  margin-bottom: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0,0,0,0.04);
+}
+.stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.stat-value {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #6c63ff;
+}
+.stat-label {
+  font-size: 22rpx;
+  color: #999;
+  font-weight: 500;
+}
+.stat-divider {
+  width: 1rpx;
+  height: 48rpx;
+  background: #e8e8f0;
+}
+
+/* Menu List */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  border-radius: 24rpx;
+  height: 110rpx;
+  padding: 0 32rpx;
+  transition: transform 0.15s;
+}
+.menu-item:active { transform: scale(0.98); }
+
+.menu-icon {
+  font-size: 36rpx;
+  margin-right: 20rpx;
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.6);
+  border-radius: 16rpx;
+}
+
+.menu-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #1a1a2e;
+  flex: 1;
+}
+
+.menu-arrow {
+  font-size: 36rpx;
+  color: #ccc;
+  font-weight: 300;
+}
+
+/* Theme Colors */
+.bg-purple { background: #f3ebfc; }
+.bg-cyan { background: #e0fbfd; }
+.bg-orange { background: #fef0d5; }
+.bg-green { background: #d7eedd; }
+.bg-blue-purple { background: #eef2ff; }
+.bg-pink { background: #ffeeec; }

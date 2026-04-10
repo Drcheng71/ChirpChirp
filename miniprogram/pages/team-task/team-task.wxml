@@ -1,0 +1,114 @@
+<!-- pages/team-task/team-task.wxml — 团队任务入口（多步流程） -->
+<view class="page-container">
+  <view class="custom-nav">
+    <text class="nav-title">团队任务</text>
+  </view>
+
+  <view class="content">
+
+    <!-- ====== STEP 1: 选择方言 ====== -->
+    <view wx:if="{{step === 'dialect'}}" class="step-panel">
+      <view class="hero-section">
+        <view class="hero-icon-wrap">
+          <view class="hero-icon">🗣️</view>
+        </view>
+        <view class="hero-title">选择方言</view>
+        <view class="hero-desc">选择你要录制的方言类型</view>
+      </view>
+
+      <!-- 加载中 -->
+      <view wx:if="{{loadingDialects}}" class="loading-box">
+        <text class="loading-text">加载中...</text>
+      </view>
+
+      <!-- 方言列表 -->
+      <view wx:if="{{!loadingDialects}}" class="dialect-list">
+        <view class="dialect-item {{selectedDialect === item.dialect ? 'selected' : ''}}"
+              wx:for="{{dialectList}}" wx:key="dialect"
+              bindtap="onSelectDialect" data-dialect="{{item.dialect}}">
+          <view class="dialect-icon">🌐</view>
+          <view class="dialect-info">
+            <text class="dialect-name">{{item.dialect}}</text>
+            <text class="dialect-count">{{item.teams.length}} 个团队</text>
+          </view>
+          <view class="dialect-check" wx:if="{{selectedDialect === item.dialect}}">✓</view>
+          <view class="dialect-arrow" wx:else>›</view>
+        </view>
+      </view>
+
+      <view wx:if="{{!loadingDialects && dialectList.length === 0}}" class="empty-box">
+        <text class="empty-text">暂无可用方言</text>
+      </view>
+    </view>
+
+    <!-- ====== STEP 2: 首次验证（输入邀请码 + 团队名称） ====== -->
+    <view wx:if="{{step === 'verify'}}" class="step-panel">
+      <view class="hero-section">
+        <view class="hero-icon-wrap small">
+          <view class="hero-icon">🔑</view>
+        </view>
+        <view class="hero-title">验证身份</view>
+        <view class="hero-desc">输入邀请码和团队名称加入团队</view>
+      </view>
+
+      <view class="form-card">
+        <view class="form-item">
+          <text class="form-label">团队名称</text>
+          <input class="form-input" placeholder="请输入团队名称"
+                 value="{{inputTeamName}}" bindinput="onInputTeamName" />
+        </view>
+        <view class="form-item">
+          <text class="form-label">邀请码</text>
+          <input class="form-input code-input" placeholder="请输入邀请码"
+                 value="{{inputInviteCode}}" bindinput="onInputInviteCode" maxlength="10" />
+        </view>
+      </view>
+
+      <view class="btn-row">
+        <button class="back-btn" bindtap="onBackToDialect">← 返回</button>
+        <button class="join-btn" bindtap="onVerifyAndJoin" loading="{{joining}}">
+          验证并加入
+        </button>
+      </view>
+    </view>
+
+    <!-- ====== STEP 3: 已验证，直接领取任务（选方言后直接到此步） ====== -->
+    <view wx:if="{{step === 'ready'}}" class="step-panel">
+      <view class="hero-section">
+        <view class="hero-icon-wrap small">
+          <view class="hero-icon">📦</view>
+        </view>
+        <view class="hero-title">领取任务包</view>
+        <view class="hero-desc">方言: {{selectedDialect}}</view>
+      </view>
+
+      <view class="team-info-card">
+        <view class="team-info-row">
+          <text class="team-info-label">团队</text>
+          <text class="team-info-value">{{savedTeamName}}</text>
+        </view>
+        <view class="team-info-row">
+          <text class="team-info-label">方言</text>
+          <text class="team-info-value">{{selectedDialect}}</text>
+        </view>
+      </view>
+
+      <button class="join-btn full" bindtap="onClaimPacket" loading="{{joining}}">
+        🚀 领取新任务包
+      </button>
+
+      <!-- 进行中的包 -->
+      <view wx:if="{{currentRecordingPacket}}" class="resume-card" bindtap="onResumeRecording">
+        <view class="resume-icon">⏯️</view>
+        <view class="resume-info">
+          <text class="resume-title">有进行中的任务</text>
+          <text class="resume-desc">第{{currentRecordingPacket.packet_index}}包 · {{currentRecordingPacket.audio_count}}条已录</text>
+        </view>
+        <text class="resume-arrow">›</text>
+      </view>
+
+      <view class="change-team-link" bindtap="onChangeTeam">更换团队</view>
+    </view>
+
+  </view>
+</view>

@@ -1,0 +1,117 @@
+<!-- pages/team-record/team-record.wxml — 团队录制页（逐条模式） -->
+<wxs module="fmt">
+var pad = function(n) { return n < 10 ? '0' + n : n }
+module.exports = {
+  sec: function(s) {
+    if (!s) return '00:00';
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  },
+  ms: function(ms) {
+    if (!ms) return '00:00';
+    var s = Math.round(ms / 1000);
+    return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
+  }
+}
+</wxs>
+
+<view class="page-container">
+  <view class="custom-nav">
+    <view class="nav-back" bindtap="onBack">← 返回</view>
+    <text class="nav-title">{{teamName}}</text>
+    <view style="width:100rpx;"></view>
+  </view>
+
+  <view class="content">
+    <!-- 进度条 -->
+    <view class="progress-card">
+      <view class="progress-header">
+        <text class="progress-label">录制进度</text>
+        <text class="progress-count">{{audioCount}} / {{packetSize}}</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+      </view>
+    </view>
+
+    <!-- === 主卡片：当前文本 === -->
+    <view wx:if="{{currentTextItem && packetStatus === 'recording'}}" class="main-card">
+      <!-- 当前条目序号 -->
+      <view class="step-indicator">
+        <view class="step-dot"></view>
+        <text class="step-text">第 {{currentTextItem.order}} 条</text>
+      </view>
+
+      <!-- 文本内容 -->
+      <view class="text-content-area">
+        <text class="text-body">{{currentText}}</text>
+      </view>
+
+      <!-- 状态：未录制 → 录制中 → 已录制可试听 -->
+
+      <!-- 1) 未录制状态：显示录音按钮 -->
+      <view wx:if="{{recordState === 'idle'}}" class="action-area">
+        <view class="record-btn-wrap">
+          <view class="record-btn" bindtap="onStartRecord">
+            <view class="rec-icon">🎙️</view>
+          </view>
+        </view>
+        <text class="action-hint">点击开始录音</text>
+      </view>
+
+      <!-- 2) 录制中：显示停止按钮 + 计时 -->
+      <view wx:if="{{recordState === 'recording'}}" class="action-area">
+        <view class="record-btn-wrap">
+          <view class="record-btn recording" bindtap="onStopRecord">
+            <view class="rec-stop-icon"></view>
+          </view>
+        </view>
+        <text class="action-hint recording-hint">{{fmt.sec(duration)}} 录制中...</text>
+      </view>
+
+      <!-- 3) 已录制：试听 + 重录 + 完成 -->
+      <view wx:if="{{recordState === 'done'}}" class="action-area">
+        <!-- 播放/停止 -->
+        <view class="playback-row">
+          <view class="play-btn {{isPlaying ? 'playing' : ''}}" bindtap="onTogglePlay">
+            <text wx:if="{{!isPlaying}}">▶</text>
+            <text wx:else>⏹</text>
+          </view>
+          <view class="playback-info">
+            <text class="playback-label">{{isPlaying ? '播放中...' : '点击试听'}}</text>
+            <text class="playback-duration">时长 {{fmt.ms(lastDurationMs)}}</text>
+          </view>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="done-actions">
+          <button class="redo-btn" bindtap="onRedo">🔄 重录</button>
+          <button class="confirm-btn" bindtap="onConfirmAndNext" loading="{{isUploading}}">
+            {{isUploading ? '上传中...' : '✓ 完成，下一条'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- === 全部录制完成 === -->
+    <view wx:if="{{!currentTextItem && packetStatus === 'recording' && audioCount >= packetSize}}" class="complete-card">
+      <view class="complete-icon">🎉</view>
+      <text class="complete-title">录制完成！</text>
+      <text class="complete-desc">共 {{packetSize}} 条已全部录制完成</text>
+      <button class="submit-btn" bindtap="onSubmitPacket" loading="{{submitting}}">
+        ✓ 提交本包
+      </button>
+    </view>
+
+    <!-- === 已提交 === -->
+    <view wx:if="{{packetStatus === 'submitted'}}" class="complete-card">
+      <view class="complete-icon">📦</view>
+      <text class="complete-title">已提交</text>
+      <text class="complete-desc">等待审核中</text>
+    </view>
+
+    <!-- 上传进度弹窗 -->
+    <view class="upload-toast" wx:if="{{isUploading}}">
+      <text>正在上传... {{uploadProgress}}%</text>
+    </view>
+  </view>
+</view>

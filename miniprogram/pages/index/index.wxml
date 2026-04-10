@@ -1,0 +1,89 @@
+<!-- pages/index/index.wxml -->
+<view class="page-container">
+  <!-- 自定义导航栏 -->
+  <view class="custom-nav">
+    <text class="nav-title">叽叽喳喳</text>
+  </view>
+
+  <view class="content">
+    <!-- Header -->
+    <view class="header-section">
+      <view class="title-group">
+        <text class="main-title">叽叽喳喳喊你</text>
+        <text class="main-title accent">一起做任务啦～</text>
+      </view>
+      <view class="notification-icon" bindtap="onGoTeamTask">
+        <view class="bell-ring">🔔</view>
+        <view class="dot"></view>
+      </view>
+    </view>
+
+    <!-- Banner: 团队任务入口 -->
+    <view class="banner-card" bindtap="onGoTeamTask">
+      <view class="banner-bg"></view>
+      <view class="banner-content">
+        <view class="banner-emoji">🎤</view>
+        <view class="banner-text">
+          <text class="banner-title">团队任务</text>
+          <text class="banner-desc">输入邀请码，加入团队录制方言</text>
+        </view>
+        <view class="banner-arrow">→</view>
+      </view>
+    </view>
+
+    <!-- Grid Cards -->
+    <view class="grid-section">
+      <!-- Card: 双人自由聊天室 -->
+      <view class="grid-card chat-room">
+        <view class="card-icon">👩‍❤️‍👨</view>
+        <text class="card-title">双人自由聊天室</text>
+        <text class="card-desc">喊上小伙伴，一起畅聊</text>
+        <view class="card-badge">即将开放</view>
+      </view>
+
+      <!-- Card: 客服小剧场 -->
+      <view class="grid-card theater">
+        <view class="card-icon">🤖</view>
+        <text class="card-title">客服小剧场</text>
+        <text class="card-desc">模拟真实客服场景</text>
+        <view class="card-badge">即将开放</view>
+      </view>
+    </view>
+
+    <view class="grid-section">
+      <!-- Card: 方言传声筒 -->
+      <view class="grid-card dialect">
+        <view class="card-icon">📦</view>
+        <text class="card-title white-text">方言传声筒</text>
+        <text class="card-desc white-text-dim">普通话秒变方言</text>
+        <view class="card-badge badge-light">即将开放</view>
+      </view>
+
+      <!-- Card: 声动语音岛 -->
+      <view class="grid-card island">
+        <view class="card-icon">🎯</view>
+        <text class="card-title">声动语音岛</text>
+        <text class="card-desc">用声音玩转多语言</text>
+        <view class="card-badge">即将开放</view>
+      </view>
+    </view>
+
+    <!-- 底部功能条 -->
+    <view class="feature-strip">
+      <view class="feature-item">
+        <text class="feature-emoji">🎙️</text>
+        <text class="feature-label">高清录音</text>
+      </view>
+      <view class="feature-divider"></view>
+      <view class="feature-item">
+        <text class="feature-emoji">🛡️</text>
+        <text class="feature-label">数据安全</text>
+      </view>
+      <view class="feature-divider"></view>
+      <view class="feature-item">
+        <text class="feature-emoji">💰</text>
+        <text class="feature-label">即时结算</text>
+      </view>
+    </view>
+  </view>
+</view>

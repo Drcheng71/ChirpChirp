@@ -1,0 +1,48 @@
+2026-04-10 15:00:33.275 | WARNING  | team:join_team:40 - 无效的团队码: DSAD | user_id=69d7824c75b1152eba9beb7a
+2026-04-10 15:00:33.277 | WARNING  | app:log_request_end:63 - ← POST /api/team/join | 404 | 6.1ms
+2026-04-10 15:01:09.618 | WARNING  | app:not_found:95 - 404 接口不存在: GET /favicon.ico
+2026-04-10 15:01:09.620 | WARNING  | app:log_request_end:63 - ← GET /favicon.ico | 404 | 2.6ms
+2026-04-10 15:17:48.536 | WARNING  | app:not_found:96 - 404 接口不存在: GET /favicon.ico
+2026-04-10 15:17:48.537 | WARNING  | app:log_request_end:64 - ← GET /favicon.ico | 404 | 2.0ms
+2026-04-10 15:23:38.652 | WARNING  | auth:decorated:57 - 请求缺少 Bearer Token: GET /api/team/my_packets
+2026-04-10 15:23:38.653 | WARNING  | app:log_request_end:64 - ← GET /api/team/my_packets | 401 | 4.0ms
+2026-04-10 15:23:44.828 | WARNING  | auth:decorated:57 - 请求缺少 Bearer Token: POST /api/team/join
+2026-04-10 15:23:44.830 | WARNING  | app:log_request_end:64 - ← POST /api/team/join | 401 | 5.2ms
+2026-04-10 15:23:51.761 | WARNING  | auth:decorated:57 - 请求缺少 Bearer Token: GET /api/team/my_packets
+2026-04-10 15:23:51.762 | WARNING  | app:log_request_end:64 - ← GET /api/team/my_packets | 401 | 2.0ms
+2026-04-10 15:23:52.611 | WARNING  | auth:decorated:57 - 请求缺少 Bearer Token: POST /api/team/join
+2026-04-10 15:23:52.612 | WARNING  | app:log_request_end:64 - ← POST /api/team/join | 401 | 2.6ms
+2026-04-10 15:29:42.836 | WARNING  | auth:decorated:57 - 请求缺少 Bearer Token: GET /api/team/my_packets
+2026-04-10 15:29:42.837 | WARNING  | app:log_request_end:64 - ← GET /api/team/my_packets | 401 | 3.0ms
+2026-04-10 15:48:58.227 | WARNING  | app:not_found:96 - 404 接口不存在: GET /favicon.ico
+2026-04-10 15:48:58.230 | WARNING  | app:log_request_end:64 - ← GET /favicon.ico | 404 | 3.5ms
+2026-04-10 15:49:23.698 | WARNING  | app:not_found:96 - 404 接口不存在: GET /.well-known/appspecific/com.chrome.devtools.json
+2026-04-10 15:49:23.699 | WARNING  | app:log_request_end:64 - ← GET /.well-known/appspecific/com.chrome.devtools.json | 404 | 3.0ms
+2026-04-10 17:02:08.023 | WARNING  | app:log_request_end:64 - ← GET /api/admin/teams | 401 | 9.0ms
+2026-04-10 17:04:20.711 | WARNING  | app:not_found:97 - 404 接口不存在: GET /favicon.ico
+2026-04-10 17:04:20.713 | WARNING  | app:log_request_end:65 - ← GET /favicon.ico | 404 | 3.0ms
+2026-04-10 17:04:24.337 | WARNING  | app:not_found:97 - 404 接口不存在: GET /.well-known/appspecific/com.chrome.devtools.json
+2026-04-10 17:04:24.337 | WARNING  | app:log_request_end:65 - ← GET /.well-known/appspecific/com.chrome.devtools.json | 404 | 1.0ms
+2026-04-10 17:06:13.204 | WARNING  | app:not_found:97 - 404 接口不存在: GET /favicon.ico
+2026-04-10 17:06:13.205 | WARNING  | app:log_request_end:65 - ← GET /favicon.ico | 404 | 4.6ms
+2026-04-10 17:06:38.242 | WARNING  | app:not_found:97 - 404 接口不存在: GET /favicon.ico
+2026-04-10 17:06:38.243 | WARNING  | app:log_request_end:65 - ← GET /favicon.ico | 404 | 2.2ms
+2026-04-10 17:08:11.287 | WARNING  | app:not_found:97 - 404 接口不存在: GET /uploads/
+2026-04-10 17:08:11.288 | WARNING  | app:log_request_end:65 - ← GET /uploads/ | 404 | 2.5ms
+2026-04-10 17:08:16.755 | WARNING  | app:not_found:97 - 404 接口不存在: GET /api/admin/uploads/
+2026-04-10 17:08:16.757 | WARNING  | app:log_request_end:65 - ← GET /api/admin/uploads/ | 404 | 5.6ms
+2026-04-10 17:09:21.134 | WARNING  | app:not_found:97 - 404 接口不存在: GET /favicon.ico
+2026-04-10 17:09:21.135 | WARNING  | app:log_request_end:65 - ← GET /favicon.ico | 404 | 2.0ms
+2026-04-10 17:11:55.811 | WARNING  | app:not_found:97 - 404 接口不存在: GET /.well-known/appspecific/com.chrome.devtools.json
+2026-04-10 17:11:55.812 | WARNING  | app:log_request_end:65 - ← GET /.well-known/appspecific/com.chrome.devtools.json | 404 | 2.0ms
+2026-04-10 17:12:06.230 | WARNING  | app:not_found:97 - 404 接口不存在: GET /.well-known/appspecific/com.chrome.devtools.json
+2026-04-10 17:12:06.232 | WARNING  | app:log_request_end:65 - ← GET /.well-known/appspecific/com.chrome.devtools.json | 404 | 3.1ms
+2026-04-10 17:12:19.576 | WARNING  | app:not_found:97 - 404 接口不存在: GET /favicon.ico
+2026-04-10 17:12:19.577 | WARNING  | app:log_request_end:65 - ← GET /favicon.ico | 404 | 3.0ms
+2026-04-10 17:24:15.934 | WARNING  | app:not_found:97 - 404 接口不存在: GET /api/admin/page
+2026-04-10 17:24:15.937 | WARNING  | app:log_request_end:65 - ← GET /api/admin/page | 404 | 3.9ms
+2026-04-10 17:30:12.305 | WARNING  | app:log_request_end:65 - ← GET /api/admin/team_members | 400 | 1.0ms
+2026-04-10 17:30:14.183 | WARNING  | app:log_request_end:65 - ← GET /api/admin/team_members | 400 | 1.0ms
+2026-04-10 17:44:55.599 | WARNING  | app:log_request_end:65 - ← GET /api/admin/team_members | 400 | 1.3ms
+2026-04-10 17:45:04.707 | WARNING  | app:log_request_end:65 - ← GET /api/admin/team_members | 400 | 1.0ms
+2026-04-10 17:45:27.360 | WARNING  | app:log_request_end:65 - ← GET /api/admin/team_members | 400 | 1.1ms

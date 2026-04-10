@@ -1,0 +1,77 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page-container">
+  <view class="custom-nav">
+    <text class="nav-title">叽叽喳喳</text>
+  </view>
+
+  <view class="content">
+    <!-- 用户信息头部 -->
+    <view class="user-header">
+      <view class="avatar-wrap">
+        <image class="avatar" wx:if="{{avatarUrl}}" src="{{avatarUrl}}"></image>
+        <text wx:else class="avatar-placeholder">😊</text>
+      </view>
+      <view class="user-info">
+        <view class="nickname">{{nickName || '叽叽喳喳用户'}}</view>
+        <view class="record-stat">已累计录制 {{totalRecordings}} 条</view>
+      </view>
+    </view>
+
+    <!-- 数据卡片 -->
+    <view class="stats-strip" wx:if="{{totalRecordings > 0}}">
+      <view class="stat-item">
+        <text class="stat-value">{{totalRecordings}}</text>
+        <text class="stat-label">总录音</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{passedCount}}</text>
+        <text class="stat-label">已通过</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-value">{{pendingCount}}</text>
+        <text class="stat-label">待审核</text>
+      </view>
+    </view>
+
+    <!-- 菜单列表 -->
+    <view class="menu-list">
+      <view class="menu-item bg-purple" bindtap="onGoMyRecordings">
+        <view class="menu-icon">🎵</view>
+        <text class="menu-title">我的录音</text>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item bg-cyan">
+        <view class="menu-icon">🔄</view>
+        <text class="menu-title">音频补录</text>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item bg-orange">
+        <view class="menu-icon">💰</view>
+        <text class="menu-title">我的钱包</text>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item bg-green">
+        <view class="menu-icon">🚫</view>
+        <text class="menu-title">拉黑详情</text>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item bg-blue-purple">
+        <view class="menu-icon">📄</view>
+        <text class="menu-title">叽叽喳喳用户协议</text>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu-item bg-pink">
+        <view class="menu-icon">🔒</view>
+        <text class="menu-title">叽叽喳喳隐私政策</text>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+  </view>
+</view>

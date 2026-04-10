@@ -1,0 +1,8 @@
+{
+  "name": "audio-collector-server",
+  "version": "1.0.0",
+  "description": "微信音频采集小程序 - Flask 后端",
+  "scripts": {
+    "install": "pip install -r requirements.txt"
+  }
+}

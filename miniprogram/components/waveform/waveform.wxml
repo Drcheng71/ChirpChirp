@@ -1,0 +1,6 @@
+<view class="waveform-container">
+  <canvas type="2d" id="waveformCanvas" class="waveform-canvas"></canvas>
+  <view class="waveform-overlay" wx:if="{{!isActive}}">
+    <text class="waveform-placeholder">等待录音...</text>
+  </view>
+</view>

@@ -8,6 +8,7 @@ from flask import Blueprint, request, jsonify, g
 from config.settings import Config
 from config.logger import logger
 from middleware.auth import create_token, login_required
+from models import db, User
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
 
@@ -64,33 +65,28 @@ def login():
         logger.error('微信接口未返回 openid, 返回数据: {}', wx_data)
         return jsonify({'code': 400, 'message': '未获取到 openid'}), 400
 
-    # 从 app.py 注入的 db 实例
-    from flask import current_app
-    db = current_app.config['db']
-
     # 查找或创建用户
     now = datetime.now(timezone.utc)
-    user = db.users.find_one({'openid': openid})
+    user = User.query.filter_by(openid=openid).first()
+
     if user:
-        db.users.update_one(
-            {'openid': openid},
-            {'$set': {
-                'session_key': session_key,
-                'last_login_at': now
-            }}
-        )
-        user_id = str(user['_id'])
+        user.session_key = session_key
+        user.last_login_at = now
+        db.session.commit()
+        user_id = user.id
         logger.info('老用户登录: openid={}..., user_id={}', openid[:8], user_id)
     else:
-        result = db.users.insert_one({
-            'openid': openid,
-            'session_key': session_key,
-            'nickname': '',
-            'avatar_url': '',
-            'created_at': now,
-            'last_login_at': now
-        })
-        user_id = str(result.inserted_id)
+        user = User(
+            openid=openid,
+            session_key=session_key,
+            nickname='',
+            avatar_url='',
+            created_at=now,
+            last_login_at=now
+        )
+        db.session.add(user)
+        db.session.commit()
+        user_id = user.id
         logger.success('新用户注册: openid={}..., user_id={}', openid[:8], user_id)
 
     # 生成 JWT
@@ -100,7 +96,9 @@ def login():
     return jsonify({
         'code': 200,
         'token': token,
-        'openid': openid
+        'openid': openid,
+        'phone': user.phone,
+        'nickname': user.nickname
     })
 
 @auth_bp.route('/update_profile', methods=['POST'])
@@ -120,24 +118,94 @@ def update_profile():
 
     user_id = g.user_id
 
-    from flask import current_app
-    from bson.objectid import ObjectId
-    db = current_app.config['db']
-
-    update_fields = {}
-    if nickname is not None:
-        update_fields['nickname'] = nickname
-    if avatar_url is not None:
-        update_fields['avatar_url'] = avatar_url
-
     try:
-        db.users.update_one(
-            {'_id': ObjectId(user_id)},
-            {'$set': update_fields}
-        )
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'code': 404, 'message': '用户不存在'}), 404
+
+        if nickname is not None:
+            user.nickname = nickname
+        if avatar_url is not None:
+            user.avatar_url = avatar_url
+
+        db.session.commit()
         logger.success('用户信息更新成功: user_id={}', user_id)
         return jsonify({'code': 200, 'message': '更新成功'})
     except Exception as e:
+        db.session.rollback()
         logger.error('更新用户信息失败: user_id={}, err={}', user_id, e)
         return jsonify({'code': 500, 'message': '服务器错误'}), 500
 
+@auth_bp.route('/update_phone', methods=['POST'])
+@login_required
+def update_phone():
+    """
+    根据 getPhoneNumber 返回的 code 换取用户手机号
+    Request Body:
+        { "phoneCode": "xxx" }
+    """
+    data = request.get_json(silent=True) or {}
+    phone_code = data.get('phoneCode')
+
+    if not phone_code:
+        return jsonify({'code': 400, 'message': '缺少手机授权 code'}), 400
+
+    try:
+        if phone_code == 'MOCK_DEV_CODE':
+            phone_number = "13800000000"
+        else:
+            from services.content_check import get_access_token
+            access_token = get_access_token()
+            if not access_token:
+                return jsonify({'code': 500, 'message': '服务器配置异常，无法获取 access_token'}), 500
+
+            wx_url = f'https://api.weixin.qq.com/wxa/business/getuserphonenumber?access_token={access_token}'
+            resp = requests.post(wx_url, json={'code': phone_code}, timeout=10)
+            wx_data = resp.json()
+
+            if wx_data.get('errcode') != 0:
+                logger.error('换取手机号失败: errcode={}, errmsg={}', wx_data.get('errcode'), wx_data.get('errmsg'))
+                return jsonify({'code': 400, 'message': '授权已失效，请重新点击'}), 400
+
+            phone_info = wx_data.get('phone_info', {})
+            phone_number = phone_info.get('phoneNumber')
+
+        if phone_number:
+            user = User.query.get(g.user_id)
+            user.phone = phone_number
+            db.session.commit()
+            logger.success('获取手机号成功: {}, user_id={}', phone_number, g.user_id)
+            return jsonify({'code': 200, 'message': '授权成功', 'phone': phone_number})
+        else:
+            return jsonify({'code': 400, 'message': '微信未返回手机号数据'}), 400
+    except Exception as e:
+        db.session.rollback()
+        logger.error('换取手机号异常: {}', e)
+        return jsonify({'code': 500, 'message': '服务器内部错误'}), 500
+
+
+@auth_bp.route('/update_info', methods=['POST'])
+@login_required
+def update_info():
+    """
+    更新用户扩展信息（性别、地区等）
+    Request Body:
+        { "gender": "女", "area": "福建省泉州市" }
+    """
+    data = request.get_json(silent=True) or {}
+    gender = data.get('gender')
+    area = data.get('area')
+
+    try:
+        user = User.query.get(g.user_id)
+        if gender is not None:
+            user.gender = str(gender).strip()
+        if area is not None:
+            user.area = str(area).strip()
+            
+        db.session.commit()
+        return jsonify({'code': 200, 'message': '更新成功', 'user': user.to_dict()})
+    except Exception as e:
+        db.session.rollback()
+        logger.error('更新用户信息异常: {}', e)
+        return jsonify({'code': 500, 'message': '服务器内部错误'}), 500

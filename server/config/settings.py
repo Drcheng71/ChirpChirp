@@ -24,7 +24,10 @@ class Config:
     JWT_SECRET = os.getenv('JWT_SECRET', 'your-jwt-secret-change-in-production')
     JWT_EXPIRES_HOURS = int(os.getenv('JWT_EXPIRES_HOURS', '72'))
 
-    # ========== MongoDB 配置 ==========
+    # ========== MySQL 配置 ==========
+    MYSQL_URI = os.getenv('MYSQL_URI', 'mysql+pymysql://root:123456@localhost:3306/audio_collector?charset=utf8mb4')
+
+    # ========== MongoDB 配置（仅迁移使用） ==========
     MONGODB_URI = os.getenv('MONGODB_URI', 'mongodb://localhost:27017')
     MONGODB_DB = os.getenv('MONGODB_DB', 'audio_collector')
 

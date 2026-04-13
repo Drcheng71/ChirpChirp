@@ -202,6 +202,15 @@ Page({
        wx.showToast({ title: '请先登录', icon: 'none' })
        return
     }
+    
+    // 强制手机号登录
+    const app = getApp()
+    const phone = wx.getStorageSync('phone') || (app && app.globalData && app.globalData.phone)
+    if (!phone) {
+       wx.showToast({ title: '请先去"我的"页面授权手机号', icon: 'none' })
+       setTimeout(() => { wx.switchTab({ url: '/pages/profile/profile' }) }, 1500)
+       return
+    }
 
     // 先检查权限状态
     wx.getSetting({
@@ -243,10 +252,10 @@ Page({
   _doStartRecord() {
     this.recorderManager.start({
       duration: 600000,       // 最长 10 分钟
-      sampleRate: 16000,
+      sampleRate: 44100,
       numberOfChannels: 1,
-      encodeBitRate: 96000,
-      format: 'mp3',
+      encodeBitRate: 128000,
+      format: 'aac',
       frameSize: 5            // 每 5KB 触发一次 onFrameRecorded
     })
   },
@@ -384,6 +393,13 @@ Page({
 
   // ====== 跳转团队任务 ======
   onGoTeamTask() {
+    const app = getApp()
+    const phone = wx.getStorageSync('phone') || (app && app.globalData && app.globalData.phone)
+    if (!phone) {
+       wx.showToast({ title: '请先去"我的"页面授权手机号', icon: 'none' })
+       setTimeout(() => { wx.switchTab({ url: '/pages/profile/profile' }) }, 1500)
+       return
+    }
     wx.navigateTo({ url: '/pages/team-task/team-task' })
   }
 })

@@ -6,8 +6,8 @@ App({
     userInfo: null,
     token: null,
     isLoggedIn: false,
-    // 后端服务器地址 — 部署时替换为实际地址
-    BASE_URL: 'http://localhost:5000'
+    // 后端服务器地址 — 部署时替换为实际地址 (真机调试请保持使用电脑本地IPv4)
+    BASE_URL: 'http://192.168.0.9:5000'
   },
 
   onLaunch() {

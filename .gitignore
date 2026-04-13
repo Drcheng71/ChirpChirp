@@ -1,0 +1,16 @@
+node_modules/
+dist/
+__pycache__/
+*.pyc
+
+# Logs & temp
+server/logs/
+server/uploads/
+# 忽略临时产生的文件或数据库
+*.db
+*.sqlite3
+
+# ENV credentials
+server/.env
+.idea/
+.vscode/

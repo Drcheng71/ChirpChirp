@@ -1,0 +1,157 @@
+/* components/audio-clipper/audio-clipper.wxss — 音频波形裁剪样式 */
+
+.clipper-container {
+  width: 100%;
+  padding: 20rpx 0;
+}
+
+/* ====== 波形画布区域 ====== */
+.waveform-wrap {
+  position: relative;
+  width: 100%;
+  height: 200rpx;
+  border-radius: 16rpx;
+  overflow: visible;
+  background: linear-gradient(180deg, rgba(108, 99, 255, 0.06) 0%, rgba(108, 99, 255, 0.02) 100%);
+  border: 2rpx solid rgba(108, 99, 255, 0.1);
+}
+
+.clipper-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* ====== 滑块 ====== */
+.handle-left,
+.handle-right {
+  position: absolute;
+  top: -10rpx;
+  width: 40rpx;
+  height: 220rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  transform: translateX(-50%);
+}
+
+.handle-bar {
+  width: 6rpx;
+  height: 180rpx;
+  border-radius: 3rpx;
+}
+
+.handle-left .handle-bar {
+  background: linear-gradient(180deg, #22c55e, #4ade80);
+  box-shadow: 0 0 12rpx rgba(34, 197, 94, 0.4);
+}
+
+.handle-right .handle-bar {
+  background: linear-gradient(180deg, #ef4444, #f87171);
+  box-shadow: 0 0 12rpx rgba(239, 68, 68, 0.4);
+}
+
+.handle-label {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.handle-left .handle-label {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.handle-right .handle-label {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+/* ====== 时间轴 ====== */
+.time-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 8rpx 4rpx 0;
+}
+
+.time-mark {
+  font-size: 20rpx;
+  color: #999;
+  font-family: 'Courier New', monospace;
+}
+
+/* ====== 时间显示 ====== */
+.time-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, rgba(108, 99, 255, 0.06), rgba(167, 139, 250, 0.06));
+  border-radius: 20rpx;
+  border: 2rpx solid rgba(108, 99, 255, 0.1);
+}
+
+.time-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.time-label {
+  font-size: 22rpx;
+  color: #888;
+  font-weight: 500;
+  margin-bottom: 6rpx;
+}
+
+.time-value {
+  font-size: 36rpx;
+  font-weight: 800;
+  font-family: 'Courier New', monospace;
+  letter-spacing: 2rpx;
+}
+
+.time-item.start .time-value {
+  color: #16a34a;
+}
+
+.time-item.end .time-value {
+  color: #dc2626;
+}
+
+.time-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24rpx;
+}
+
+.divider-line {
+  width: 2rpx;
+  height: 16rpx;
+  background: #ddd;
+}
+
+.divider-icon {
+  font-size: 28rpx;
+  margin: 4rpx 0;
+}
+
+/* ====== 播放进度游标 ====== */
+.play-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4rpx;
+  background-color: #f59e0b;
+  box-shadow: 0 0 10rpx rgba(245, 158, 11, 0.8);
+  pointer-events: none;
+  z-index: 5;
+}

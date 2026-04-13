@@ -5,6 +5,7 @@
         <option value="">-- 所有团队 --</option>
         <option v-for="t in teams" :key="t._id" :value="t._id">{{ t.team_name }}</option>
       </select>
+      <input type="date" v-model="filterDate" class="form-select" style="margin-left: 12px" @change="loadMembers" />
     </div>
 
     <div class="tbl-wrap">
@@ -56,6 +57,7 @@ const route = useRoute()
 const teams = ref([])
 const members = ref([])
 const filterTeam = ref(route.query.team_id || '')
+const filterDate = ref('')
 const loading = ref(true)
 
 onMounted(async () => {
@@ -69,7 +71,10 @@ onMounted(async () => {
 const loadMembers = async () => {
   loading.value = true
   try {
-    const data = await api('/api/admin/team_members' + (filterTeam.value ? `?team_id=${filterTeam.value}` : ''))
+    const params = new URLSearchParams()
+    if (filterTeam.value) params.append('team_id', filterTeam.value)
+    if (filterDate.value) params.append('date', filterDate.value)
+    const data = await api(`/api/admin/team_members?${params.toString()}`)
     members.value = data.list || []
   } catch (e) {
     toast(e.message, 'error')

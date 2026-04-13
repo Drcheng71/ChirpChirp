@@ -4,13 +4,13 @@ import os
 import uuid
 from datetime import datetime, timezone
 
-from flask import Blueprint, request, jsonify, g, current_app
-from bson import ObjectId
+from flask import Blueprint, request, jsonify, g
 
 from middleware.auth import login_required
 from services.content_check import check_audio_async
 from config.settings import Config
 from config.logger import logger
+from models import db, Audio
 
 audio_bp = Blueprint('audio', __name__, url_prefix='/api/audio')
 
@@ -32,6 +32,8 @@ def upload():
         duration: 录音时长 (ms)
         format: 音频格式
         sampleRate: 采样率
+        clip_start: 开始时间戳 (XX.XX.XX)
+        clip_end: 结束时间戳 (XX.XX.XX)
 
     Response:
         { "code": 200, "audio_id": "...", "filename": "..." }
@@ -68,6 +70,8 @@ def upload():
     duration = int(request.form.get('duration', 0))
     audio_format = request.form.get('format', ext)
     sample_rate = int(request.form.get('sampleRate', 16000))
+    clip_start = request.form.get('clip_start', '')
+    clip_end = request.form.get('clip_end', '')
 
     logger.info(
         '音频文件已保存: {} | 大小: {} bytes | 时长: {}ms | 格式: {} | 采样率: {} | openid={}',
@@ -81,36 +85,38 @@ def upload():
         openid=g.openid
     )
 
-    # 写入 MongoDB
-    db = current_app.config['db']
+    # 写入 MySQL
     now = datetime.now(timezone.utc)
-    doc = {
-        'user_id': g.user_id,
-        'openid': g.openid,
-        'filename': unique_name,
-        'original_name': original_name,
-        'file_path': file_path,
-        'file_size': file_size,
-        'duration': duration,
-        'format': audio_format,
-        'sample_rate': sample_rate,
-        'status': 'pending',  # pending → approved / rejected
-        'content_check_id': check_result.get('trace_id', ''),
-        'tags': [],
-        'metadata': {},
-        'created_at': now,
-        'updated_at': now
-    }
-    result = db.audios.insert_one(doc)
+    audio = Audio(
+        user_id=g.user_id,
+        openid=g.openid,
+        filename=unique_name,
+        original_name=original_name,
+        file_path=file_path,
+        file_size=file_size,
+        duration=duration,
+        format=audio_format,
+        sample_rate=sample_rate,
+        clip_start=clip_start,
+        clip_end=clip_end,
+        status='pending',
+        content_check_id=check_result.get('trace_id', ''),
+        tags='[]',
+        metadata_json='{}',
+        created_at=now,
+        updated_at=now
+    )
+    db.session.add(audio)
+    db.session.commit()
 
     logger.success(
         '文件上传成功: {} | audio_id={} | {} bytes | {}ms | openid={}',
-        unique_name, str(result.inserted_id), file_size, duration, g.openid[:8]
+        unique_name, audio.id, file_size, duration, g.openid[:8]
     )
     return jsonify({
         'code': 200,
         'message': '上传成功',
-        'audio_id': str(result.inserted_id),
+        'audio_id': str(audio.id),
         'filename': unique_name
     }), 200
 
@@ -128,33 +134,31 @@ def list_audios():
     Response:
         { "code": 200, "list": [...], "total": N }
     """
-    db = current_app.config['db']
     page = int(request.args.get('page', 1))
     page_size = int(request.args.get('pageSize', 20))
-    skip = (page - 1) * page_size
 
-    # 查询条件
-    query = {'openid': g.openid}
-
-    total = db.audios.count_documents(query)
-    cursor = db.audios.find(query) \
-        .sort('created_at', -1) \
-        .skip(skip) \
-        .limit(page_size)
+    query = Audio.query.filter_by(openid=g.openid)
+    total = query.count()
+    audios = query.order_by(Audio.created_at.desc()) \
+        .offset((page - 1) * page_size) \
+        .limit(page_size) \
+        .all()
 
     items = []
-    for doc in cursor:
+    for doc in audios:
         items.append({
-            '_id': str(doc['_id']),
-            'filename': doc.get('filename', ''),
-            'originalName': doc.get('original_name', ''),
-            'fileSize': doc.get('file_size', 0),
-            'duration': doc.get('duration', 0),
-            'format': doc.get('format', ''),
-            'sampleRate': doc.get('sample_rate', 0),
-            'status': doc.get('status', 'pending'),
-            'tags': doc.get('tags', []),
-            'createdAt': doc.get('created_at', '').isoformat() if doc.get('created_at') else '',
+            '_id': str(doc.id),
+            'filename': doc.filename,
+            'originalName': doc.original_name,
+            'fileSize': doc.file_size,
+            'duration': doc.duration,
+            'format': doc.format,
+            'sampleRate': doc.sample_rate,
+            'status': doc.status,
+            'clipStart': doc.clip_start,
+            'clipEnd': doc.clip_end,
+            'tags': doc.tags,
+            'createdAt': doc.created_at.isoformat() if doc.created_at else '',
         })
 
     logger.info(
@@ -171,33 +175,25 @@ def list_audios():
     })
 
 
-@audio_bp.route('/<audio_id>', methods=['DELETE'])
+@audio_bp.route('/<int:audio_id>', methods=['DELETE'])
 @login_required
 def delete_audio(audio_id):
     """
     删除一条录音
 
     Path Params:
-        audio_id: MongoDB 文档 _id
+        audio_id: MySQL 主键 ID
 
     Response:
         { "code": 200, "message": "删除成功" }
     """
-    db = current_app.config['db']
-
-    try:
-        obj_id = ObjectId(audio_id)
-    except Exception:
-        logger.warning('无效的 audio_id: {} | openid={}', audio_id, g.openid[:8])
-        return jsonify({'code': 400, 'message': '无效的 audio_id'}), 400
-
-    doc = db.audios.find_one({'_id': obj_id, 'openid': g.openid})
+    doc = Audio.query.filter_by(id=audio_id, openid=g.openid).first()
     if not doc:
         logger.warning('录音不存在: audio_id={} | openid={}', audio_id, g.openid[:8])
         return jsonify({'code': 404, 'message': '录音不存在'}), 404
 
     # 删除物理文件
-    file_path = doc.get('file_path', '')
+    file_path = doc.file_path
     if file_path and os.path.exists(file_path):
         try:
             os.remove(file_path)
@@ -206,8 +202,9 @@ def delete_audio(audio_id):
             logger.error('删除文件失败: {} | 错误: {}', file_path, e)
 
     # 删除数据库记录
-    db.audios.delete_one({'_id': obj_id})
+    db.session.delete(doc)
+    db.session.commit()
 
     logger.success('录音删除成功: audio_id={} | 文件={} | openid={}',
-                   audio_id, doc.get('filename', ''), g.openid[:8])
+                   audio_id, doc.filename, g.openid[:8])
     return jsonify({'code': 200, 'message': '删除成功'})

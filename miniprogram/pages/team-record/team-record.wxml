@@ -82,6 +82,20 @@ module.exports = {
           </view>
         </view>
 
+        <!-- 音频波形裁剪 -->
+        <view class="clipper-section">
+          <text class="clipper-title">📐 选择音频时间范围</text>
+          <audio-clipper
+            id="audioClipper"
+            duration="{{lastDurationMs}}"
+            filePath="{{lastFilePath}}"
+            playProgress="{{playProgress}}"
+            isPlaying="{{isPlaying}}"
+            playSyncTime="{{playSyncTime}}"
+            bind:clipchange="onClipChange"
+          />
+        </view>
+
         <!-- 操作按钮 -->
         <view class="done-actions">
           <button class="redo-btn" bindtap="onRedo">🔄 重录</button>

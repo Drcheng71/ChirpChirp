@@ -11,19 +11,23 @@
         <option value="rejected">已打回</option>
         <option value="">全部状态</option>
       </select>
+      <input type="text" v-model="filterPhone" class="form-input" placeholder="手机号搜索" @keyup.enter="resetAndLoadAudit" style="width: 150px;">
+      <input type="date" v-model="filterDate" class="form-input" @change="resetAndLoadAudit">
+      <button class="btn btn-primary" @click="resetAndLoadAudit">🔍 搜索</button>
+      <button class="btn btn-outline" style="margin-left: auto;" @click="exportData">📦 导出ZIP</button>
     </div>
 
     <div class="tbl-wrap">
       <table>
         <thead>
-          <tr>
             <th style="width:35%">文本内容</th>
             <th>录音人</th>
+            <th>手机号</th>
+            <th>起止时间</th>
             <th>所属团队</th>
             <th>录音时长</th>
             <th>状态</th>
             <th>操作</th>
-          </tr>
         </thead>
         <tbody v-if="loading"><tr><td colspan="6" style="text-align:center;padding:40px;">加载中...</td></tr></tbody>
         <tbody v-else-if="!list.length"><tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted)">暂无数据</td></tr></tbody>
@@ -31,6 +35,8 @@
           <tr v-for="a in list" :key="a._id">
             <td :title="a.text">{{ a.text || '-' }}</td>
             <td>{{ a.nickname || a.openid?.slice(0,8) || '-' }}</td>
+            <td>{{ a.phone || '-' }}</td>
+            <td style="font-family: monospace">{{ a.clip_start ? (a.clip_start + ' - ' + a.clip_end) : '-' }}</td>
             <td>{{ a.team_name }}</td>
             <td>{{ formatDur(a.duration) }}</td>
             <td><span :class="'badge badge-' + a.audit_status">{{ statusLabel(a.audit_status) }}</span></td>
@@ -96,6 +102,8 @@ const teams = ref([])
 const list = ref([])
 const filterTeam = ref('')
 const filterStatus = ref('pending')
+const filterPhone = ref('')
+const filterDate = ref('')
 const loading = ref(true)
 
 // Pagination
@@ -152,6 +160,8 @@ const loadAudit = async () => {
   try {
     let qs = `?audit_status=${filterStatus.value}&page=${currentPage.value}&pageSize=${pageSize.value}`
     if (filterTeam.value) qs += `&team_id=${filterTeam.value}`
+    if (filterPhone.value) qs += `&phone=${filterPhone.value.trim()}`
+    if (filterDate.value) qs += `&date=${filterDate.value}`
     const data = await api('/api/admin/audit_list' + qs)
     list.value = data.list || []
     totalItems.value = data.total || 0
@@ -161,6 +171,44 @@ const loadAudit = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const exportData = () => {
+  let qs = `?audit_status=${filterStatus.value}`
+  if (filterTeam.value) qs += `&team_id=${filterTeam.value}`
+  if (filterPhone.value) qs += `&phone=${filterPhone.value.trim()}`
+  if (filterDate.value) qs += `&date=${filterDate.value}`
+  
+  toast('开始生成导出文件，请稍候...', 'info')
+  const baseUrl = localStorage.getItem('SERVER_URL') || 'http://127.0.0.1:5000'
+  const token = localStorage.getItem('admin_token') || ''
+  
+  // Use fetch to handle download with auth
+  fetch(`${baseUrl}/api/admin/export_audit${qs}`, {
+    method: 'GET',
+    headers: { 'Authorization': `Bearer ${token}` }
+  })
+  .then(res => {
+    if (!res.ok) {
+      if (res.status === 404) throw new Error('没有符合条件的数据可导出')
+      throw new Error('导出失败')
+    }
+    return res.blob()
+  })
+  .then(blob => {
+    const url = window.URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.style.display = 'none'
+    a.href = url
+    a.download = `export_${Date.now()}.zip`
+    document.body.appendChild(a)
+    a.click()
+    window.URL.revokeObjectURL(url)
+    toast('导出完成', 'success')
+  })
+  .catch(err => {
+    toast(err.message || '导出发生了错误', 'error')
+  })
 }
 
 const getAudioUrl = (filename) => {

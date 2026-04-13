@@ -135,6 +135,20 @@ page { background-color: #fafafe; }
 .playback-label { font-size: 28rpx; color: #1a1a2e; font-weight: 600; }
 .playback-duration { font-size: 24rpx; color: #888; margin-top: 4rpx; }
 
+/* ====== Clipper section ====== */
+.clipper-section {
+  margin: 24rpx 0;
+  padding: 0 4rpx;
+}
+.clipper-title {
+  display: block;
+  font-size: 26rpx;
+  color: #6c63ff;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+  letter-spacing: 1rpx;
+}
+
 /* ====== Done actions ====== */
 .done-actions {
   display: flex; gap: 20rpx; width: 100%;

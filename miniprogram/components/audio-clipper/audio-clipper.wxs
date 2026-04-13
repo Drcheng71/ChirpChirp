@@ -1,0 +1,55 @@
+var currentIteration = 0;
+var startTime = 0;
+var startProgress = 0;
+var isPlaying = false;
+var duration = 0;
+
+function update(instance, iteration) {
+  if (!isPlaying || iteration !== currentIteration) return;
+  
+  var now = getDate().getTime();
+  var elapsed = now - startTime;
+  var currentProgress = startProgress + (elapsed / duration);
+
+  if (currentProgress > 1) {
+    currentProgress = 1;
+    isPlaying = false;
+  }
+
+  instance.setStyle({
+    left: (currentProgress * 100) + '%'
+  });
+
+  if (isPlaying) {
+    instance.requestAnimationFrame(function() {
+      update(instance, iteration);
+    });
+  }
+}
+
+function onPlayStateChange(newValue, oldValue, ownerInstance, instance) {
+  if (!newValue) return;
+
+  currentIteration++; // 自增迭代 ID，相当于取消之前的动画循环
+
+  isPlaying = newValue.isPlaying;
+  duration = newValue.duration;
+  startProgress = newValue.playProgress || 0;
+  startTime = getDate().getTime();
+
+  if (isPlaying && duration > 0) {
+    var iter = currentIteration;
+    instance.requestAnimationFrame(function() {
+      update(instance, iter);
+    });
+  } else {
+    // 暂停或停止时，直接设置当前进度
+    instance.setStyle({
+      left: (startProgress * 100) + '%'
+    });
+  }
+}
+
+module.exports = {
+  onPlayStateChange: onPlayStateChange
+}

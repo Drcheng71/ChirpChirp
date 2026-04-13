@@ -5,14 +5,10 @@ import time
 
 from flask import Flask, request as flask_request
 from flask_cors import CORS
-from pymongo import MongoClient
 
 from config.settings import Config
 from config.logger import logger
-from routes.auth import auth_bp
-from routes.audio import audio_bp
-from routes.team import team_bp
-from routes.admin import admin_bp
+from models import db
 
 
 def create_app():
@@ -21,30 +17,27 @@ def create_app():
 
     # ========== 基础配置 ==========
     app.config['MAX_CONTENT_LENGTH'] = Config.MAX_CONTENT_LENGTH
+    app.config['SQLALCHEMY_DATABASE_URI'] = Config.MYSQL_URI
+    app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+    app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+        'pool_recycle': 3600,
+        'pool_pre_ping': True,
+        'pool_size': 10,
+        'max_overflow': 20
+    }
 
     # ========== CORS ==========
     CORS(app, resources={r'/api/*': {'origins': '*'}})
 
-    # ========== MongoDB 连接 ==========
-    client = MongoClient(Config.MONGODB_URI)
-    db = client[Config.MONGODB_DB]
-    app.config['db'] = db
+    # ========== MySQL 连接 (SQLAlchemy) ==========
+    db.init_app(app)
 
-    # 创建索引（延迟容错：MongoDB 暂不可用时不阻断启动）
-    try:
-        db.users.create_index('openid', unique=True)
-        db.audios.create_index([('openid', 1), ('created_at', -1)])
-        # 团队任务模块索引
-        db.teams.create_index('invite_code', unique=True)
-        db.packets.create_index([('team_id', 1), ('user_id', 1), ('status', 1)])
-        db.audio_records.create_index([('packet_id', 1), ('created_at', 1)])
-        db.audio_records.create_index([('team_id', 1), ('audit_status', 1), ('created_at', -1)])
-        db.audio_records.create_index('audio_id', unique=True)
-        db.text_tasks.create_index([('team_id', 1), ('package_id', 1), ('order', 1)])
-        db.blacklist.create_index([('team_id', 1), ('user_id', 1)], unique=True)
-        logger.success('MongoDB 已连接: {}/{}', Config.MONGODB_URI, Config.MONGODB_DB)
-    except Exception as e:
-        logger.warning('MongoDB 索引创建失败（服务器仍将启动）: {}', e)
+    with app.app_context():
+        try:
+            db.create_all()
+            logger.success('MySQL 已连接，表已创建: {}', Config.MYSQL_URI.split('@')[-1] if '@' in Config.MYSQL_URI else Config.MYSQL_URI)
+        except Exception as e:
+            logger.warning('MySQL 表创建失败（服务器仍将启动）: {}', e)
 
     # ========== 请求日志中间件 ==========
     @app.before_request
@@ -72,6 +65,11 @@ def create_app():
         return response
 
     # ========== 注册路由 ==========
+    from routes.auth import auth_bp
+    from routes.audio import audio_bp
+    from routes.team import team_bp
+    from routes.admin import admin_bp
+
     app.register_blueprint(auth_bp)
     app.register_blueprint(audio_bp)
     app.register_blueprint(team_bp)
@@ -81,7 +79,7 @@ def create_app():
     upload_dir = Config.UPLOAD_DIR
     os.makedirs(upload_dir, exist_ok=True)
 
-    @app.route('/uploads/<filename>')
+    @app.route('/uploads/<path:filename>')
     def uploaded_file(filename):
         from flask import send_from_directory
         return send_from_directory(upload_dir, filename)
@@ -117,6 +115,7 @@ if __name__ == '__main__':
     logger.info('  地址: http://{}:{}', Config.HOST, Config.PORT)
     logger.info('  调试模式: {}', Config.DEBUG)
     logger.info('  上传目录: {}', Config.UPLOAD_DIR)
+    logger.info('  数据库: MySQL')
     logger.info('============================================')
     application.run(
         host=Config.HOST,

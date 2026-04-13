@@ -1,1 +1,6 @@
-{ "navigationBarTitleText": "团队录制", "navigationStyle": "custom" }
+{
+  "usingComponents": {
+    "waveform": "/components/waveform/waveform",
+    "audio-clipper": "/components/audio-clipper/audio-clipper"
+  }
+}

@@ -26,9 +26,13 @@ function silentLogin() {
             if (res.statusCode === 200 && res.data && res.data.token) {
               const token = res.data.token
               wx.setStorageSync('token', token)
+              if (res.data.phone) wx.setStorageSync('phone', res.data.phone)
+              if (res.data.nickname) wx.setStorageSync('nickName', res.data.nickname)
+              
               if (app && app.globalData) {
                 app.globalData.token = token
                 app.globalData.isLoggedIn = true
+                app.globalData.phone = res.data.phone || ''
               }
               console.log('[Auth] 登录成功，Token 已缓存')
               resolve(token)

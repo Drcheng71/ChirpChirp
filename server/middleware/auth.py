@@ -10,10 +10,10 @@ from config.settings import Config
 from config.logger import logger
 
 
-def create_token(user_id: str, openid: str) -> str:
+def create_token(user_id: int, openid: str) -> str:
     """
     生成 JWT Token
-    :param user_id: MongoDB 用户文档 _id (字符串)
+    :param user_id: MySQL 用户 ID (整数)
     :param openid: 微信 openid
     :return: JWT 字符串
     """
@@ -63,7 +63,12 @@ def login_required(f):
             logger.warning('Token 验证失败: {} {}', request.method, request.path)
             return jsonify({'code': 401, 'message': 'Token 无效或已过期'}), 401
 
-        g.user_id = payload.get('user_id')
+        user_id = payload.get('user_id')
+        if isinstance(user_id, str) and not user_id.isdigit():
+            logger.warning('检测到旧版 MongoDB Token，要求重新登录: {}', user_id)
+            return jsonify({'code': 401, 'message': '登录状态已过期 (旧版Token)，请重新登录'}), 401
+
+        g.user_id = int(user_id)
         g.openid = payload.get('openid')
         logger.debug('鉴权通过: user_id={}, openid={}...', g.user_id, g.openid[:8])
         return f(*args, **kwargs)

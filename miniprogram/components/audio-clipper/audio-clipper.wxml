@@ -1,0 +1,50 @@
+<!-- components/audio-clipper/audio-clipper.wxml — 音频波形裁剪组件 -->
+<wxs src="./audio-clipper.wxs" module="progressWxs"></wxs>
+<view class="clipper-container">
+  <!-- 波形画布区域 -->
+  <view class="waveform-wrap">
+    <canvas type="2d" id="clipperCanvas" class="clipper-canvas"
+      bindtouchstart="onTouchStart"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"></canvas>
+
+    <!-- 播放进度游标 -->
+    <view class="play-cursor" wx:if="{{playProgress > 0 || isPlaying}}" 
+          change:playState="{{progressWxs.onPlayStateChange}}"
+          playState="{{ {isPlaying: isPlaying, duration: duration, playProgress: playProgress, _t: playSyncTime} }}"></view>
+
+    <!-- 左右滑块指示器（纯 CSS 覆盖层） -->
+    <view class="handle-left" style="left: {{leftHandleX}}px;" catchtouchstart="onLeftHandleStart" catchtouchmove="onLeftHandleMove" catchtouchend="onHandleEnd">
+      <view class="handle-bar"></view>
+      <view class="handle-label">始</view>
+    </view>
+    <view class="handle-right" style="left: {{rightHandleX}}px;" catchtouchstart="onRightHandleStart" catchtouchmove="onRightHandleMove" catchtouchend="onHandleEnd">
+      <view class="handle-bar"></view>
+      <view class="handle-label">终</view>
+    </view>
+  </view>
+
+  <!-- 时间轴 -->
+  <view class="time-axis">
+    <text class="time-mark">00.00.00</text>
+    <text class="time-mark">{{midTimeLabel}}</text>
+    <text class="time-mark">{{endTimeLabel}}</text>
+  </view>
+
+  <!-- 当前选择时间显示 -->
+  <view class="time-display">
+    <view class="time-item start">
+      <text class="time-label">开始</text>
+      <text class="time-value">{{clipStartLabel}}</text>
+    </view>
+    <view class="time-divider">
+      <view class="divider-line"></view>
+      <text class="divider-icon">✂️</text>
+      <view class="divider-line"></view>
+    </view>
+    <view class="time-item end">
+      <text class="time-label">结束</text>
+      <text class="time-value">{{clipEndLabel}}</text>
+    </view>
+  </view>
+</view>

@@ -23,6 +23,12 @@ Page({
     lastFilePath: '',       // 本次录制的临时文件
     lastDurationMs: 0,      // 本次录制时长
     isPlaying: false,
+    playProgress: 0,        // 播放进度 (0~1)
+    playSyncTime: 0,        // 同步进度的时间戳，供 WXS 使用
+
+    // 裁剪时间
+    clipStart: '00.00.00',
+    clipEnd: '00.00.00',
 
     // 上传
     isUploading: false,
@@ -88,7 +94,9 @@ Page({
         recordState: 'idle',
         lastFilePath: '',
         lastDurationMs: 0,
-        isPlaying: false
+        isPlaying: false,
+        playProgress: 0,
+        playSyncTime: 0
       })
     } catch (err) {
       console.error('[TeamRecord] 加载进度失败', err)
@@ -140,10 +148,10 @@ Page({
     }
     this.recorderManager.start({
       duration: 600000,
-      sampleRate: 16000,
+      sampleRate: 44100,
       numberOfChannels: 1,
-      encodeBitRate: 96000,
-      format: 'mp3',
+      encodeBitRate: 128000,
+      format: 'aac',
       frameSize: 5
     })
   },
@@ -156,15 +164,26 @@ Page({
   _initAudioPlayer: function() {
     var self = this
     var ctx = wx.createInnerAudioContext()
+    ctx.onTimeUpdate(function() {
+      if (self.data.lastDurationMs && self.data.isPlaying) {
+        var progress = (ctx.currentTime * 1000) / self.data.lastDurationMs
+        var now = Date.now()
+        // 校准频率：每 1 秒偶尔同步一次，避免频繁 setData 导致卡顿
+        if (!self._lastSyncTime || now - self._lastSyncTime > 1000) {
+          self._lastSyncTime = now
+          self.setData({ playProgress: progress, playSyncTime: now })
+        }
+      }
+    })
     ctx.onEnded(function() {
-      self.setData({ isPlaying: false })
+      self.setData({ isPlaying: false, playProgress: 0, playSyncTime: Date.now() })
     })
     ctx.onError(function(err) {
       console.error('[TeamRecord] 播放错误', err)
-      self.setData({ isPlaying: false })
+      self.setData({ isPlaying: false, playProgress: 0, playSyncTime: Date.now() })
     })
     ctx.onStop(function() {
-      self.setData({ isPlaying: false })
+      self.setData({ isPlaying: false, playProgress: 0, playSyncTime: Date.now() })
     })
     this.innerAudioCtx = ctx
   },
@@ -174,15 +193,22 @@ Page({
 
     if (this.data.isPlaying) {
       this.innerAudioCtx.stop()
-      this.setData({ isPlaying: false })
+      this.setData({ isPlaying: false, playProgress: 0, playSyncTime: Date.now() })
     } else {
       this.innerAudioCtx.src = this.data.lastFilePath
       this.innerAudioCtx.play()
-      this.setData({ isPlaying: true })
+      this.setData({ isPlaying: true, playProgress: 0, playSyncTime: Date.now() })
     }
   },
 
-  // ====== 重录 ======
+  // ====== 波形裁剪回调 ======
+  onClipChange: function(e) {
+    this.setData({
+      clipStart: e.detail.start || '00.00.00',
+      clipEnd: e.detail.end || '00.00.00'
+    })
+  },
+
   onRedo: function() {
     // 停止播放
     if (this.innerAudioCtx) {
@@ -192,7 +218,11 @@ Page({
       recordState: 'idle',
       lastFilePath: '',
       lastDurationMs: 0,
-      isPlaying: false
+      isPlaying: false,
+      playProgress: 0,
+      playSyncTime: 0,
+      clipStart: '00.00.00',
+      clipEnd: '00.00.00'
     })
   },
 
@@ -231,7 +261,9 @@ Page({
             audio_id: audioId,
             duration: String(durationMs),
             text_index: String(textIndex),
-            text: textContent
+            text: textContent,
+            clip_start: self.data.clipStart,
+            clip_end: self.data.clipEnd
           },
           header: { 'Authorization': 'Bearer ' + token },
           success: function(res) {
